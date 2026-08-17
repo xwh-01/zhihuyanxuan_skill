@@ -1,0 +1,4 @@
+interface:
+  display_name: "盐选海外小说筛选"
+  short_description: "抓取盐选全文，用前两章 API 初筛并交付海外改编小说"
+  default_prompt: "使用 $filter-yanxuan-overseas-fiction 从盐选大家在看抓取完整小说，先执行仙侠和严重本土化硬门槛，再按前两章并发 API 初筛，达到目标后上传 OSS 并写入飞书。"
