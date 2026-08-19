@@ -386,7 +386,7 @@ async function readWatchingCards(feedTab, options = {}) {
   if (cards == null) {
     const currentUrl = await feedTab.url();
     if (isAuthenticationUrl(currentUrl)) {
-      const error = new Error("Zhihu authentication is required in the current browser session");
+      const error = new Error("Zhihu authentication is required in the in-app Browser");
       error.code = "AUTH_REQUIRED";
       throw error;
     }
@@ -772,7 +772,7 @@ export async function extractArticle(articleTab, options = {}) {
   let encounteredNextSection = false;
 
   if (isAuthenticationUrl(firstUrl)) {
-    const error = new Error("Zhihu authentication is required in the current browser session");
+    const error = new Error("Zhihu authentication is required in the in-app Browser");
     error.code = "AUTH_REQUIRED";
     throw error;
   }
@@ -782,7 +782,7 @@ export async function extractArticle(articleTab, options = {}) {
     visited.add(currentUrl);
     const section = await extractCurrentArticleSection(articleTab, options);
     if (section.accessBlocked) {
-      const error = new Error("Zhihu membership authentication is required in the current browser session");
+      const error = new Error("Zhihu membership authentication is required in the in-app Browser");
       error.code = "AUTH_REQUIRED";
       throw error;
     }

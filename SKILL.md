@@ -1,6 +1,6 @@
 ---
 name: filter-yanxuan-overseas-fiction
-description: Crawl unseen full-text fiction from Zhihu Yanxuan's "Everyone Is Reading" feed through either Codex's in-app Browser or the bundled zero-dependency Chrome CDP adapter, screen each title and first two local chapters through an OpenAI-compatible API, select a configurable number with at least 20,000 likes, upload selected chapter folders to Alibaba Cloud OSS, and batch-push them to Feishu. Use for new Yanxuan screening runs, interrupted-run resumes, review-only runs, or full delivery runs, including hosts without Codex Desktop.
+description: Crawl unseen full-text fiction from Zhihu Yanxuan's "Everyone Is Reading" feed, screen each title and first two local chapters through an OpenAI-compatible API for severe China-specific adaptation dependence, select a configurable number with at least 20,000 likes, upload selected chapter folders to Alibaba Cloud OSS, and batch-push them to Feishu. Use for new Yanxuan screening runs, interrupted-run resumes, review-only runs, or full delivery runs.
 ---
 
 # Filter Yanxuan Fiction for Overseas Adaptation
@@ -33,7 +33,7 @@ If only `SCREEN_API_KEY` is missing, ask once for the API key, write it into `as
 
 3. For a new run, call `publish.py --list-existing` once before Browser access. Require `existing.titles` and persist it in the run. Refresh Feishu only after a real external interruption or at final publishing.
 4. Resume only an unfinished `<cwd>/yanxuan-runs/*/run-state.json` with the current opening-screen pipeline, matching `N` and mode. Otherwise create a new timestamped run. Read state through `getRunState`; never parse it with PowerShell or infer progress from conversation history.
-5. Use the Codex in-app Browser when it is available and import [scripts/browser_flow.mjs](scripts/browser_flow.mjs):
+5. Connect only the Codex in-app Browser and import [scripts/browser_flow.mjs](scripts/browser_flow.mjs):
 
 ```js
 var { pathToFileURL } = await import("node:url");
@@ -43,22 +43,7 @@ globalThis.iab = connection.browser;
 globalThis.feedTab = await yanxuanFlow.claimFeedTab(iab);
 ```
 
-Ask for login only after `AUTH_REQUIRED` or an actual `/signin` or `/login` URL. Never read cookies or use command-line HTTP, web search, paywall bypasses, or a second crawler.
-
-If the host has no Codex in-app Browser, use the bundled [scripts/chrome_runner.mjs](scripts/chrome_runner.mjs). It requires Node 24 and an installed Google Chrome, but no npm packages or downloaded browser. It launches a visible, dedicated persistent profile at `~/.yanxuan-skill/chrome-profile`; never read or export its cookies.
-
-```powershell
-node "<skill-root>/scripts/chrome_runner.mjs" login
-```
-
-Ask the user to complete Zhihu login in that Chrome window only when the page actually requires it. Keep the Chrome process open. Create or resume state through the runner when no persistent JavaScript tool is available:
-
-```powershell
-node "<skill-root>/scripts/chrome_runner.mjs" create --run-directory "<run-directory>" --target <N> --mode <mode> --existing-file "<existing-json>"
-node "<skill-root>/scripts/chrome_runner.mjs" state --run-directory "<run-directory>"
-```
-
-The bundled Chrome adapter is the only allowed Chrome path. Do not install Playwright, Selenium, Chromium, another crawler, or a browser extension. Do not use command-line HTTP for Zhihu content, bypass membership, or bypass risk controls.
+Ask for login only after `AUTH_REQUIRED` or an actual `/signin` or `/login` URL. Never read cookies or use Chrome, command-line HTTP, web search, paywall bypasses, or a second crawler.
 
 ## Crawl A Local Batch
 
@@ -71,12 +56,6 @@ var queue = await yanxuanFlow.fillReviewQueue(iab, feedTab, runDirectory, {
   batchSize: 2,
   browserMaintenanceEvery: 10,
 });
-```
-
-Without the Codex Browser, run the identical flow through the bundled adapter:
-
-```powershell
-node "<skill-root>/scripts/chrome_runner.mjs" fill --run-directory "<run-directory>" --queue-target 20 --batch-size 2 --maintenance-every 10
 ```
 
 Use a Browser timeout of at least 300 seconds. Browser/card actions remain serial; decoding uses at most two concurrent jobs. Every complete work is saved immediately. Extraction failures do not count toward `N`.
@@ -118,12 +97,6 @@ python "<skill-root>/scripts/publish.py" --run-state "<run-directory>/run-state.
 Use a timeout of at least 900 seconds. Run only one publisher for a run directory. It revalidates full-text and opening-sample hashes, refreshes Feishu dedupe, splits complete text into ordered chapters, checkpoints each OSS work, batch-writes Feishu, and deletes local artifacts only after OSS and Feishu both succeed. Preserve files after any remote failure.
 
 Call `finishRun` only after publishing succeeds, review-only cleanup completes, or the Feed is exhausted. Before any blocker or final response, call `getRunState` and report its exact counts, titles, likes, source URLs, verdicts, reasons, failures, shortfall, OSS prefixes, and Feishu results.
-
-Without a persistent JavaScript tool, save the publisher JSON result and finish through:
-
-```powershell
-node "<skill-root>/scripts/chrome_runner.mjs" finish --run-directory "<run-directory>" --result-file "<publisher-result.json>"
-```
 
 ## Boundaries
 
